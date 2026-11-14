@@ -1,0 +1,601 @@
+:root {
+  --bg-color: #0b0f19;
+  --panel-bg: #111827;
+  --panel-border: #1e293b;
+  --text-main: #e2e8f0;
+  --text-muted: #94a3b8;
+
+  /* Type scale: base size × clamp(1, vmin / 700, 1.5), so text grows with the
+     window (from 700 px on its shorter side) up to 1.5×. The radar canvas
+     uses the same rule (textScale in ThreatVelocityRadar.jsx). */
+  --fs-xs: clamp(10px, calc(10vmin / 7), 15px);
+  --fs-sm: clamp(11px, calc(11vmin / 7), 16.5px);
+  --fs-md: clamp(12px, calc(12vmin / 7), 18px);
+  --fs-lg: clamp(14px, 2vmin, 21px);
+  --fs-xl: clamp(17px, calc(17vmin / 7), 25.5px);
+  --fs-2xl: clamp(19px, calc(19vmin / 7), 28.5px);
+  --text-base: var(--fs-lg);
+  --text-xl: var(--fs-xl);
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: var(--text-base);
+}
+
+/* The radar fills the browser window: no page scroll, no wasted space */
+.radar-page {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 560px;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 700px) {
+  .radar-page {
+    padding: 8px;
+  }
+}
+
+.panel {
+  background-color: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+.panel-title {
+  margin: 0;
+  font-size: var(--text-xl);
+  text-transform: uppercase;
+  color: #00ff66;
+  letter-spacing: 1px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* =============================================
+   THREAT VELOCITY RADAR
+   ============================================= */
+.velocity-radar-widget {
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.velocity-radar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Filter Bar */
+.velocity-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(30, 41, 59, 0.5);
+}
+
+.velocity-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.velocity-filter-label {
+  font-size: var(--fs-xs);
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-weight: 600;
+  margin-right: 2px;
+}
+
+.velocity-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: var(--fs-sm);
+  color: #64748b;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.velocity-filter-pill:hover {
+  background: rgba(30, 41, 59, 0.8);
+  color: #94a3b8;
+}
+
+.velocity-filter-pill.active {
+  color: #e2e8f0;
+  background: color-mix(in srgb, var(--pill-color, #1e293b) 15%, transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--pill-color, #475569) 20%, transparent);
+}
+
+.velocity-filter-count {
+  min-width: 14px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: rgba(148, 163, 184, 0.15);
+  color: #cbd5e1;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 15px;
+  text-align: center;
+}
+
+.velocity-filter-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: opacity 0.2s ease;
+}
+
+.velocity-filter-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* Size switch: severity | incidents */
+.velocity-size-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid rgba(30, 41, 59, 0.6);
+  background: rgba(8, 12, 20, 0.6);
+}
+
+.velocity-size-option {
+  padding: 3px 10px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #64748b;
+  font-size: var(--fs-sm);
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.velocity-size-option:hover {
+  color: #e2e8f0;
+}
+
+.velocity-size-option.active {
+  background: rgba(0, 255, 102, 0.12);
+  color: #00ff66;
+  font-weight: 600;
+}
+
+/* Search */
+.velocity-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.velocity-search-icon {
+  position: absolute;
+  left: 8px;
+  color: #475569;
+  pointer-events: none;
+}
+
+.velocity-search-input {
+  width: clamp(150px, 20vmin, 220px);
+  padding: 5px 10px 5px 26px;
+  border-radius: 6px;
+  border: 1px solid rgba(30, 41, 59, 0.6);
+  background: rgba(8, 12, 20, 0.6);
+  color: #e2e8f0;
+  font-size: var(--fs-sm);
+  font-family: 'Inter', sans-serif;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.velocity-search-input::placeholder {
+  color: #334155;
+}
+
+.velocity-search-input:focus {
+  border-color: rgba(0, 255, 102, 0.3);
+  box-shadow: 0 0 8px rgba(0, 255, 102, 0.1);
+}
+
+/* Top-N selector */
+.velocity-topn-wrap {
+  position: relative;
+}
+
+.velocity-topn-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(30, 41, 59, 0.6);
+  background: rgba(8, 12, 20, 0.6);
+  color: #94a3b8;
+  font-size: var(--fs-sm);
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.velocity-topn-btn:hover {
+  border-color: rgba(0, 255, 102, 0.3);
+  color: #e2e8f0;
+}
+
+.velocity-topn-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 120px;
+  background: rgba(15, 23, 42, 0.97);
+  border: 1px solid rgba(0, 255, 102, 0.15);
+  border-radius: 8px;
+  padding: 4px;
+  z-index: 200;
+  backdrop-filter: blur(12px);
+  animation: fadeIn 0.12s ease;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.velocity-topn-option {
+  display: block;
+  width: 100%;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #94a3b8;
+  font-size: var(--fs-sm);
+  font-family: 'Inter', sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.velocity-topn-option:hover {
+  background: rgba(0, 255, 102, 0.08);
+  color: #e2e8f0;
+}
+
+.velocity-topn-option.active {
+  color: #00ff66;
+  font-weight: 600;
+}
+
+/* Compact stats, on the title row so the radar gets the height */
+.velocity-radar-stats {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.velocity-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  background: rgba(15, 23, 42, 0.5);
+  min-width: 90px;
+}
+
+.velocity-stat-value {
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.velocity-stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-xs);
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.velocity-stat-top .velocity-stat-value { color: #ffbb00; font-size: var(--fs-lg); text-shadow: 0 0 8px rgba(255, 187, 0, 0.3); }
+.velocity-stat-showing .velocity-stat-value { color: #00e5ff; text-shadow: 0 0 8px rgba(0, 229, 255, 0.2); }
+.velocity-stat-total { color: #475569; font-weight: 400; font-size: var(--fs-md); text-shadow: none; }
+
+.velocity-radar-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--panel-border);
+  background: radial-gradient(circle at center, rgba(0, 255, 102, 0.02) 0%, #080c14 70%);
+}
+
+.velocity-radar-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.velocity-radar-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Size key and click hint, top-left of the radar */
+.velocity-radar-key {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fs-xs);
+  color: #64748b;
+  pointer-events: none;
+}
+
+.velocity-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.velocity-tooltip-hint {
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+  color: #475569;
+  text-align: right;
+}
+
+/* Details panel for the selected actor */
+.velocity-details {
+  width: min(clamp(300px, 40vmin, 440px), 45%);
+  flex-shrink: 0;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  overflow-y: auto;
+  border-left: 1px solid var(--panel-border);
+  background: rgba(15, 23, 42, 0.92);
+}
+
+.velocity-details-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 6px;
+}
+
+.velocity-details-close {
+  display: flex;
+  padding: 4px;
+  border: 1px solid rgba(30, 41, 59, 0.8);
+  border-radius: 6px;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.velocity-details-close:hover {
+  color: #e2e8f0;
+  border-color: #475569;
+}
+
+.velocity-history {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.velocity-history-band {
+  font-size: 8px;
+  fill: #475569;
+  letter-spacing: 0.5px;
+}
+
+.velocity-incidents {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-xs);
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.velocity-incidents th {
+  position: sticky;
+  top: 0;
+  text-align: left;
+  font-weight: 600;
+  color: #64748b;
+  padding: 3px 4px;
+  background: #0f172a;
+  border-bottom: 1px solid #1e293b;
+}
+
+.velocity-incidents td {
+  padding: 3px 4px;
+  border-bottom: 1px solid rgba(30, 41, 59, 0.5);
+  white-space: nowrap;
+}
+
+.velocity-incidents th:nth-child(n+3),
+.velocity-incidents td:nth-child(n+3) {
+  text-align: right;
+}
+
+.velocity-radar-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(0, 255, 102, 0.2);
+  border-radius: 8px;
+  padding: 12px 16px;
+  width: clamp(240px, 34vmin, 360px);
+  box-sizing: border-box;
+  backdrop-filter: blur(10px);
+  z-index: 100;
+  animation: fadeIn 0.15s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.velocity-tooltip-name {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: #e2e8f0;
+  margin-bottom: 2px;
+}
+
+.velocity-tooltip-type {
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.velocity-tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--fs-sm);
+  color: #64748b;
+  padding: 2px 0;
+  gap: 16px;
+}
+
+.velocity-tooltip-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  color: #e2e8f0;
+  text-align: right;
+}
+
+/* Trend shape icon (mirrors the canvas markers) */
+.velocity-trend-icon {
+  flex-shrink: 0;
+}
+
+/* Details panel charts */
+.velocity-spark {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.15);
+}
+
+.velocity-spark-title {
+  font-size: var(--fs-xs);
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.velocity-sparkline {
+  display: block;
+  width: 100%;
+  height: 36px;
+}
+
+.velocity-spark-axis {
+  position: relative;
+  height: 1.4em;
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  color: #475569;
+}
+
+.velocity-spark-axis span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+
+.velocity-spark-window {
+  text-align: center;
+}
+
+.velocity-spark-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 4px;
+  font-size: var(--fs-sm);
+  color: #94a3b8;
+}
+
+/* On a phone the details panel covers the radar instead of squeezing it, and
+   the search box shrinks to share its row with the Top-N button */
+@media (max-width: 700px) {
+  .velocity-search-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .velocity-search-input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .velocity-details {
+    position: absolute;
+    inset: 0;
+    z-index: 300;
+    width: auto;
+    border-left: none;
+  }
+}
+
+/* Reduced motion: no fades or transitions. The radar itself stops sweeping
+   and is drawn still (see usePrefersReducedMotion in ThreatVelocityRadar.jsx). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

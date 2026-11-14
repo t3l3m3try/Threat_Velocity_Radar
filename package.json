@@ -1,0 +1,26 @@
+{
+  "name": "threat-velocity-radar",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Ranks threat actors by a time-aware velocity score and plots them on an animated radar.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test-data": "node scripts/generate-test-data.js"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "dependencies": {
+    "lucide-react": "^1.16.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.0.1",
+    "vite": "^8.0.12"
+  }
+}
