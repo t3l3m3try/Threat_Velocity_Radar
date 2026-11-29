@@ -2,6 +2,8 @@
 
 The radar ranks threat actors by a single, explainable **velocity score** and plots them on an animated radar. The closer an actor sits to the centre, the bigger the threat right now.
 
+Reference: https://medium.com/@t3l3m3try/threat-velocity-radar-87a2ca1bb018
+
 ![Threat Velocity Radar](docs/radar.gif)
 
 ## Quick start
